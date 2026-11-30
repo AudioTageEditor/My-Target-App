@@ -27,15 +27,17 @@ jobs:
           gradle-version: 8.10.2
 
       - name: Build APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Terbitkan ke Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk MyTarget-v1.0.0.apk
-          if gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release upload v1.0.0 MyTarget-v1.0.0.apk --clobber
+          VERSI=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          APK="MyTarget-v$VERSI.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          if gh release view "v$VERSI" >/dev/null 2>&1; then
+            gh release upload "v$VERSI" "$APK" --clobber
           else
-            gh release create v1.0.0 MyTarget-v1.0.0.apk --title "My Target v1.0.0" --notes "APK My Target versi 1.0.0"
+            gh release create "v$VERSI" "$APK" --title "My Target v$VERSI" --notes "APK My Target versi $VERSI"
           fi
